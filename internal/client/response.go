@@ -72,7 +72,7 @@ func (c *Client) readJSON(ctx context.Context, path string, body bodyFactory) (a
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	dec := json.NewDecoder(resp.Body)
 	dec.UseNumber()
 	var value any

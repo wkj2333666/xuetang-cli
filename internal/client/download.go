@@ -22,7 +22,7 @@ func (c *Client) DownloadFile(ctx context.Context, downloadURL, destPath, fallba
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	info, _ := os.Stat(destPath)
 	if destPath == "" || strings.HasSuffix(destPath, string(os.PathSeparator)) || (info != nil && info.IsDir()) {
 		_, params, _ := mime.ParseMediaType(resp.Header.Get("Content-Disposition"))
@@ -149,7 +149,7 @@ func (c *Client) SyncCourseFiles(ctx context.Context, course model.CourseInfo, o
 			j.err = e
 			return nil
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		if j.file.RawSize <= 0 && existing(root, j.path, resp.ContentLength, &j.download) {
 			return nil
 		}

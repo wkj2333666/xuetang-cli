@@ -62,17 +62,17 @@ func (p printer) table(header []string, rows [][]string) {
 	if p.md {
 		for _, row := range append([][]string{header, slices.Repeat([]string{"---"}, len(header))}, rows...) {
 			for _, v := range row {
-				fmt.Fprintf(p.out, "| %s ", strings.ReplaceAll(v, "|", "\\|"))
+				_, _ = fmt.Fprintf(p.out, "| %s ", strings.ReplaceAll(v, "|", "\\|"))
 			}
-			fmt.Fprintln(p.out, "|")
+			_, _ = fmt.Fprintln(p.out, "|")
 		}
-		fmt.Fprintln(p.out)
+		_, _ = fmt.Fprintln(p.out)
 		return
 	}
 	w := tabwriter.NewWriter(p.out, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(w, strings.ToUpper(strings.Join(header, "\t")))
+	_, _ = fmt.Fprintln(w, strings.ToUpper(strings.Join(header, "\t")))
 	for _, r := range rows {
-		fmt.Fprintln(w, strings.Join(r, "\t"))
+		_, _ = fmt.Fprintln(w, strings.Join(r, "\t"))
 	}
 	_ = w.Flush()
 }
@@ -96,17 +96,17 @@ func (p printer) value(v any) {
 			if p.md {
 				prefix = "### "
 			}
-			fmt.Fprintf(p.out, "\n%s%s\n", prefix, strings.ReplaceAll(key, "_", " "))
+			_, _ = fmt.Fprintf(p.out, "\n%s%s\n", prefix, strings.ReplaceAll(key, "_", " "))
 			p.value(x[key])
 		}
 	case []any:
 		if len(x) == 0 {
-			fmt.Fprintln(p.out, "(none)")
+			_, _ = fmt.Fprintln(p.out, "(none)")
 			return
 		}
 		if _, ok := x[0].(map[string]any); !ok {
 			for _, item := range x {
-				fmt.Fprintln(p.out, "-", cell(item))
+				_, _ = fmt.Fprintln(p.out, "-", cell(item))
 			}
 			return
 		}
@@ -137,6 +137,6 @@ func (p printer) value(v any) {
 		}
 		p.table(header, rows)
 	default:
-		fmt.Fprintln(p.out, cell(x))
+		_, _ = fmt.Fprintln(p.out, cell(x))
 	}
 }

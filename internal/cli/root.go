@@ -49,9 +49,9 @@ func Run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		if a.format == "json" || a.json || wantsJSON(args) {
 			_ = writeJSON(stdout, model.Envelope{Error: e})
 		} else {
-			fmt.Fprintf(stderr, "%s: %s\n", e.Code, e.Message)
+			_, _ = fmt.Fprintf(stderr, "%s: %s\n", e.Code, e.Message)
 			if e.Hint != "" {
-				fmt.Fprintln(stderr, e.Hint)
+				_, _ = fmt.Fprintln(stderr, e.Hint)
 			}
 			if e.Details != nil {
 				_ = render(stderr, a.format, e.Details)

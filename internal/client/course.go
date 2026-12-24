@@ -155,7 +155,7 @@ func (c *Client) SetLanguage(ctx context.Context, lang model.Language) error {
 	if err != nil {
 		return err
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.session.SetLanguage(lang)

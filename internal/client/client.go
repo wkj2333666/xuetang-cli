@@ -127,7 +127,7 @@ func (c *Client) fetchWithToken(ctx context.Context, method, rawURL string, body
 			return nil, networkError(err)
 		}
 		if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized || strings.Contains(resp.Request.URL.String(), "login_timeout") {
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			if attempt > 0 {
 				return nil, model.NewAppError(model.ErrAuthRequired, "session expired after refresh")
 			}
@@ -138,7 +138,7 @@ func (c *Client) fetchWithToken(ctx context.Context, method, rawURL string, body
 			continue
 		}
 		if resp.StatusCode != http.StatusOK {
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			return nil, statusError(resp)
 		}
 		return resp, nil
@@ -197,7 +197,7 @@ func (c *Client) document(ctx context.Context, rawURL string) (*goquery.Document
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	return goquery.NewDocumentFromReader(resp.Body)
 }
 

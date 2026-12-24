@@ -118,9 +118,9 @@ func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
 	reader := bufio.NewReader(in)
 	if interactive && !explicitUser {
 		if r.Username != "" {
-			fmt.Fprintf(out, "Account ID [%s]: ", r.Username)
+			_, _ = fmt.Fprintf(out, "Account ID [%s]: ", r.Username)
 		} else {
-			fmt.Fprint(out, "Account ID: ")
+			_, _ = fmt.Fprint(out, "Account ID: ")
 		}
 		line, err := readPromptLine(reader)
 		if err != nil {
@@ -143,7 +143,7 @@ func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
 			}
 			defer restore()
 			if interactive {
-				fmt.Fprint(out, "Password: ")
+				_, _ = fmt.Fprint(out, "Password: ")
 			}
 			line, err := readPromptLine(reader)
 			restore()
@@ -161,7 +161,7 @@ func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
 			}
 			r.Password = strings.TrimRight(string(data), "\r\n")
 		default:
-			fmt.Fprint(out, "Password: ")
+			_, _ = fmt.Fprint(out, "Password: ")
 			line, err := readPromptLine(reader)
 			if err != nil {
 				return nil, invalid("could not read password")
@@ -285,13 +285,13 @@ func (a *app) interactive2FA(
 	if method == "" {
 		if len(ch.Approaches) == 1 {
 			method = ch.Approaches[0]
-			fmt.Fprintf(out, "Two-factor authentication required. Using %s.\n", formatApproach(method, ch.MaskedPhone))
+			_, _ = fmt.Fprintf(out, "Two-factor authentication required. Using %s.\n", formatApproach(method, ch.MaskedPhone))
 		} else {
 			_, _ = fmt.Fprintln(out, "Two-factor authentication required. Choose a verification method:")
 			for i, m := range ch.Approaches {
-				fmt.Fprintf(out, "  %d) %s\n", i+1, formatApproach(m, ch.MaskedPhone))
+				_, _ = fmt.Fprintf(out, "  %d) %s\n", i+1, formatApproach(m, ch.MaskedPhone))
 			}
-			fmt.Fprint(out, "Select method [1]: ")
+			_, _ = fmt.Fprint(out, "Select method [1]: ")
 			line, err := readPromptLine(reader)
 			if err != nil {
 				return nil, invalid("could not read verification method")
@@ -308,7 +308,7 @@ func (a *app) interactive2FA(
 		if _, err := a.auth.SendDoubleAuthCode(ctx, method); err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(out, "Verification code sent via %s.\n", formatApproach(method, ch.MaskedPhone))
+		_, _ = fmt.Fprintf(out, "Verification code sent via %s.\n", formatApproach(method, ch.MaskedPhone))
 	}
 
 	trust := trustFlag
@@ -317,9 +317,9 @@ func (a *app) interactive2FA(
 	const maxAttempts = 3
 	for attempt := 1; attempt <= maxAttempts; attempt++ {
 		if method == model.DoubleAuthTOTP {
-			fmt.Fprint(out, "Verification code (6 digits): ")
+			_, _ = fmt.Fprint(out, "Verification code (6 digits): ")
 		} else {
-			fmt.Fprint(out, "Verification code (6 digits, or 'r' to resend): ")
+			_, _ = fmt.Fprint(out, "Verification code (6 digits, or 'r' to resend): ")
 		}
 		line, err := readPromptLine(reader)
 		if err != nil {
@@ -330,7 +330,7 @@ func (a *app) interactive2FA(
 			if _, err := a.auth.SendDoubleAuthCode(ctx, method); err != nil {
 				return nil, err
 			}
-			fmt.Fprintf(out, "Verification code resent via %s.\n", formatApproach(method, ch.MaskedPhone))
+			_, _ = fmt.Fprintf(out, "Verification code resent via %s.\n", formatApproach(method, ch.MaskedPhone))
 			attempt--
 			continue
 		}
@@ -342,7 +342,7 @@ func (a *app) interactive2FA(
 			return nil, invalid("empty verification code")
 		}
 		if !trustAsked {
-			fmt.Fprint(out, "Trust this device for future logins? [Y/n]: ")
+			_, _ = fmt.Fprint(out, "Trust this device for future logins? [Y/n]: ")
 			tline, err := readPromptLine(reader)
 			if err != nil {
 				return nil, invalid("could not read device trust preference")
@@ -361,7 +361,7 @@ func (a *app) interactive2FA(
 		}
 		var appErr *model.AppError
 		if errors.As(err, &appErr) && appErr.Code == model.ErrBadCredential && attempt < maxAttempts {
-			fmt.Fprintf(out, "Verification failed (%s). Please try again (%d/%d).\n", appErr.Message, attempt, maxAttempts)
+			_, _ = fmt.Fprintf(out, "Verification failed (%s). Please try again (%d/%d).\n", appErr.Message, attempt, maxAttempts)
 			continue
 		}
 		return nil, err
