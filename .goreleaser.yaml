@@ -1,0 +1,46 @@
+version: 2
+project_name: xuetang-cli
+
+builds:
+  - id: xt-cli
+    main: ./cmd/xt-cli
+    binary: xt-cli
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+      - -X github.com/wkj2333666/xuetang-cli/internal/version.Version={{ .Version }}
+      - -X github.com/wkj2333666/xuetang-cli/internal/version.Commit={{ .Commit }}
+      - -X github.com/wkj2333666/xuetang-cli/internal/version.Date={{ .Date }}
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - NOTICE
+      - README.md
+      - skills/xuetang-cli/**/*
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\([^)]+\))?!?:'
+      order: 0
+    - title: Fixes
+      regexp: '^.*?fix(\([^)]+\))?!?:'
+      order: 1
+    - title: Documentation
+      regexp: '^.*?docs(\([^)]+\))?!?:'
+      order: 2
+    - title: Other changes
+      order: 3

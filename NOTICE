@@ -1,0 +1,21 @@
+xuetang-cli
+Copyright (c) 2026 xuetang-cli contributors
+
+xuetang-cli is a clean-room Go implementation of a Tsinghua Web Learning
+client, distributed under the MIT License. See LICENSE for the full text.
+
+We thank Harry-Chen/thu-learn-lib (MIT License) for its public reference
+for the Tsinghua Web Learning HTTP API.
+https://github.com/Harry-Chen/thu-learn-lib
+
+No code was copied from Learn-Helper. This project does not depend on
+Learn-Helper.
+
+Direct Go dependencies retain their respective licenses.
+
+  github.com/spf13/cobra           Apache-2.0
+  github.com/PuerkitoBio/goquery   BSD-3-Clause
+  github.com/emmansun/gmsm         MIT
+
+See https://github.com/emmansun/gmsm/blob/v0.45.6/LICENSE for the license
+of the pinned gmsm module.

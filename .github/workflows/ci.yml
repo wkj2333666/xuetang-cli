@@ -1,0 +1,92 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check Go formatting
+        run: |
+          unformatted=$(git ls-files -z '*.go' | xargs -0 gofmt -l)
+          if [[ -n "$unformatted" ]]; then
+            printf 'Run gofmt on the following files\n%s\n' "$unformatted"
+            exit 1
+          fi
+      - run: go vet ./...
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Run tests with race detection
+        shell: bash
+        run: go test -race -coverprofile=coverage.txt ./...
+
+  security-and-license:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check reachable vulnerabilities
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+      - name: Check dependency licenses
+        run: |
+          # Fall back only if the older scanner fails to build with this Go toolchain.
+          go install github.com/google/go-licenses@latest || go install github.com/google/go-licenses/v2@latest
+          go-licenses check ./... --allowed_licenses=MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC
+
+  build-and-skill-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check embedded skill frontmatter
+        run: |
+          awk '
+            NR == 1 { if ($0 != "---") exit 1; next }
+            /^---$/ { closed = 1; exit }
+            /^name: xuetang-cli$/ { found = 1 }
+            END { if (!found || !closed) exit 1 }
+          ' skills/xuetang-cli/SKILL.md
+      - name: Cross-compile all release targets
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              echo "Building $os/$arch"
+              GOOS="$os" GOARCH="$arch" go build -trimpath -o "$RUNNER_TEMP/xt-cli-$os-$arch" ./cmd/xt-cli
+            done
+          done
