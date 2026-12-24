@@ -1,12 +1,12 @@
 package main
 
 import (
-	"fmt"
+	"context"
 	"os"
 
-	"github.com/wkj2333666/xuetang-cli/internal/version"
+	"github.com/wkj2333666/xuetang-cli/internal/cli"
 )
 
 func main() {
-	fmt.Fprintf(os.Stdout, "xt-cli %s\n", version.Current().Version)
+	os.Exit(cli.Execute(context.Background()))
 }
