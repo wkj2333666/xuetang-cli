@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/emmansun/gmsm/sm2"
+	"github.com/wkj2333666/xuetang-cli/internal/store"
 )
 
 func setupInteractiveMock(t *testing.T) (args []string, sends, trusts, checks *atomic.Int32) {
@@ -98,6 +99,7 @@ func TestInteractiveLoginWizardWith2FAAndTrust(t *testing.T) {
 	// 4. First code (wrong -> retry)
 	// 5. Trust prompt (empty -> default Yes)
 	// 6. Second code (correct)
+	// 7. Save password prompt ("y" -> save locally for auto re-login)
 	input := strings.Join([]string{
 		"2025000001",
 		"synthetic-pass",
@@ -105,6 +107,7 @@ func TestInteractiveLoginWizardWith2FAAndTrust(t *testing.T) {
 		"000000",
 		"",
 		"654321",
+		"y",
 	}, "\n") + "\n"
 
 	var stdout, stderr bytes.Buffer
@@ -115,16 +118,25 @@ func TestInteractiveLoginWizardWith2FAAndTrust(t *testing.T) {
 	if sends.Load() != 1 || trusts.Load() != 1 {
 		t.Fatalf("want sends=1 trusts=1, got sends=%d trusts=%d", sends.Load(), trusts.Load())
 	}
-	if !strings.Contains(stderr.String(), "Choose a verification method") || !strings.Contains(stderr.String(), "Trust this device") {
+	if !strings.Contains(stderr.String(), "Choose a verification method") ||
+		!strings.Contains(stderr.String(), "Trust this device") ||
+		!strings.Contains(stderr.String(), "Save password locally") {
 		t.Fatalf("missing interactive prompts in stderr: %s", stderr.String())
 	}
 	if !strings.Contains(stdout.String(), "trusted") {
 		t.Fatalf("expected trusted field in output: %s", stdout.String())
 	}
 
-	// Verify subsequent forced login reuses trusted dual fingerprints without triggering 2FA.
-	t.Setenv("XT_CLI_USERNAME", "2025000001")
-	t.Setenv("XT_CLI_PASSWORD", "synthetic-pass")
+	s, err := store.NewStore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := s.LoadProfileConfig("default")
+	if err != nil || cfg.Password != "synthetic-pass" {
+		t.Fatalf("expected saved password for auto re-login, got %+v err=%v", cfg, err)
+	}
+
+	// Verify subsequent forced login reuses saved password + trusted dual fingerprints without env vars or 2FA.
 	stdout.Reset()
 	stderr.Reset()
 	code = Run(t.Context(), append(baseArgs, "auth", "login", "--force", "--non-interactive", "--json"), strings.NewReader(""), &stdout, &stderr)

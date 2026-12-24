@@ -33,6 +33,7 @@ func (a *app) authentication() {
 	var loginCmd *cobra.Command
 	loginCmd = a.add(g, "login", "Sign in with credentials or a saved session", func(ctx context.Context, _ []string) (any, error) {
 		opts.trustSet = loginCmd.Flags().Changed("trust")
+		opts.saveSet = loginCmd.Flags().Changed("save-password")
 		return a.login(ctx, opts)
 	})
 	f := loginCmd.Flags()
@@ -84,8 +85,8 @@ func (a *app) authentication() {
 }
 
 type loginOptions struct {
-	req                                        auth.LoginRequest
-	stdin, batch, save, force, trust, trustSet bool
+	req                                                 auth.LoginRequest
+	stdin, batch, save, saveSet, force, trust, trustSet bool
 }
 
 func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
@@ -219,6 +220,9 @@ func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
 			if verifyErr != nil {
 				return nil, verifyErr
 			}
+			if saveErr := a.maybePromptSavePassword(reader, out, &cfg, r.Password, interactive, o.saveSet); saveErr != nil {
+				return nil, saveErr
+			}
 			if afterErr := a.afterLogin(ctx, &verified.LoginResult); afterErr != nil {
 				return nil, afterErr
 			}
@@ -226,9 +230,37 @@ func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
 		}
 	}
 	if err == nil {
+		if saveErr := a.maybePromptSavePassword(reader, out, &cfg, r.Password, interactive, o.saveSet); saveErr != nil {
+			return nil, saveErr
+		}
 		err = a.afterLogin(ctx, result)
 	}
 	return result, err
+}
+
+func (a *app) maybePromptSavePassword(reader *bufio.Reader, out io.Writer, cfg *model.ProfileConfig, password string, interactive, saveSet bool) error {
+	if !interactive || saveSet || password == "" || cfg.Password == password {
+		return nil
+	}
+	_, _ = fmt.Fprintln(out, "Web Learning sessions expire after ~1 hour.")
+	_, _ = fmt.Fprint(out, "Save password locally (mode 0600) for automatic re-login? [y/N]: ")
+	line, err := readPromptLine(reader)
+	if err != nil {
+		// Treat EOF as declining optional password persistence after a successful login.
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		return invalid("could not read password save preference")
+	}
+	ans := strings.ToLower(strings.TrimSpace(line))
+	if ans == "y" || ans == "yes" {
+		cfg.Password = password
+		if err := a.store.SaveProfileConfig(a.profile, *cfg); err != nil {
+			return err
+		}
+		_, _ = fmt.Fprintln(out, "Password saved locally for automatic re-login.")
+	}
+	return nil
 }
 
 func (a *app) verify2FA(ctx context.Context, method string, req auth.VerifyDoubleAuthRequest, trustSet bool) (any, error) {
