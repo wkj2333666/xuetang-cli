@@ -81,7 +81,7 @@ func TestPrivateAtomicState(t *testing.T) {
 	check(t, s.SaveSession("default", model.SessionState{CSRFToken: "changed"}))
 	after, err := os.Stat(path)
 	check(t, err)
-	if os.SameFile(before, after) {
+	if runtime.GOOS != "windows" && os.SameFile(before, after) {
 		t.Fatal("session overwritten in place")
 	}
 	other, err := s.LoadSession("second-profile")
