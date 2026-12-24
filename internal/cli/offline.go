@@ -85,7 +85,7 @@ func installSkill(target string) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 	var files []string
 	err = fs.WalkDir(skills.FS, skillName, func(path string, d fs.DirEntry, err error) error {
 		if err != nil || path == skillName {

@@ -39,7 +39,7 @@ func (c *Client) DownloadFile(ctx context.Context, downloadURL, destPath, fallba
 	if err != nil {
 		return nil, err
 	}
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 	result := &model.DownloadResult{URL: downloadURL, Path: destPath, FileName: name}
 	if skipIfExists && existing(root, name, resp.ContentLength, result) {
 		return result, nil
@@ -73,7 +73,7 @@ func writeDownload(root *os.Root, path string, resp *http.Response, result *mode
 	if err != nil {
 		return err
 	}
-	defer root.Remove(temp)
+	defer func() { _ = root.Remove(temp) }()
 	n, err := io.Copy(f, resp.Body)
 	closeErr := f.Close()
 	if err != nil {
@@ -101,7 +101,7 @@ func (c *Client) SyncCourseFiles(ctx context.Context, course model.CourseInfo, o
 	if err != nil {
 		return nil, err
 	}
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 	result := &model.SyncResult{CourseID: course.ID, CourseName: course.Name, OutputDir: outputDir, Files: []model.DownloadResult{}}
 	type job struct {
 		file     model.CourseFile

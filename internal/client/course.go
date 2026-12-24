@@ -58,7 +58,7 @@ func (c *Client) GetCurrentSemester(ctx context.Context) (*model.SemesterInfo, e
 	}
 	sem := &model.SemesterInfo{ID: r.str("id"), StartDate: r.str("kssj"), EndDate: r.str("jssj")}
 	var term int
-	fmt.Sscanf(r.str("xnxq", "id"), "%d-%d-%d", &sem.StartYear, &sem.EndYear, &term)
+	_, _ = fmt.Sscanf(r.str("xnxq", "id"), "%d-%d-%d", &sem.StartYear, &sem.EndYear, &term)
 	sem.Type = parser.ParseSemesterType(term)
 	return sem, nil
 }

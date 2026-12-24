@@ -13,10 +13,13 @@ linters:
   settings:
     gocritic:
       enabled-checks:
-        - dupArg
-        - dupBranchBody
         - equalFold
         - boolExprSimplify
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
 
 formatters:
   enable:

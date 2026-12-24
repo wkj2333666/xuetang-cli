@@ -258,12 +258,13 @@ func (a *Authenticator) Status(ctx context.Context, verifyLive bool) (*model.Aut
 			a.jar.Import(session.Cookies)
 		}
 		token, lang, err := a.FetchCSRFToken(ctx)
-		if authRequired(err) {
+		switch {
+		case authRequired(err):
 			a.setSession("", "")
 			status.Authenticated = false
-		} else if err != nil {
+		case err != nil:
 			return nil, err
-		} else {
+		default:
 			a.setSession(token, lang)
 			status.SessionValid = true
 			status.Language = lang

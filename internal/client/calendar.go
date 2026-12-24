@@ -22,7 +22,7 @@ func (c *Client) registrar(ctx context.Context, path string) ([]byte, error) {
 	if err != nil {
 		return nil, networkError(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return nil, statusError(resp)
 	}
@@ -34,7 +34,7 @@ func (c *Client) loginRegistrar(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return networkError(err)

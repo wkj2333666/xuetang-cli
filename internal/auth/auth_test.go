@@ -62,7 +62,7 @@ func mockLogin(t *testing.T, mode string) *fixture {
 			f.expired.Store(false)
 		case indexPath:
 			if cookie, err := r.Cookie("learn"); err != nil || cookie.Value != "session" || f.expired.Load() {
-				http.Error(w, "expired", 401)
+				http.Error(w, "expired", http.StatusUnauthorized)
 				return
 			}
 			fmt.Fprint(w, `<script src="/f/wlxt/common/languagejs?lang=en"></script><a href="?n=1&amp;_csrf=csrf-token">link</a>`)

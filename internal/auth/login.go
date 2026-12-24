@@ -64,7 +64,7 @@ func (a *Authenticator) request(ctx context.Context, endpoint string, form url.V
 	if err != nil {
 		return page{}, networkError(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
 		return page{}, model.NewAppError(model.ErrAuthRequired, "session expired")
 	}

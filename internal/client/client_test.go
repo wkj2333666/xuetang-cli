@@ -111,7 +111,7 @@ func TestSessionRetry(t *testing.T) {
 				}
 				if r.URL.Query().Get("_csrf") == "old" || mode == "persistent" {
 					if mode == "redirect" {
-						http.Redirect(w, r, "/login_timeout", 302)
+						http.Redirect(w, r, "/login_timeout", http.StatusFound)
 					} else {
 						w.WriteHeader(403)
 					}

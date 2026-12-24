@@ -135,7 +135,8 @@ func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
 		}
 	}
 	if o.stdin || (interactive && r.Password == "") {
-		if terminal(in) {
+		switch {
+		case terminal(in):
 			restore, err := hideEcho(in.(*os.File))
 			if err != nil {
 				return nil, invalid("cannot disable terminal echo, pipe a password using --password-stdin")
@@ -147,19 +148,19 @@ func (a *app) login(ctx context.Context, o loginOptions) (any, error) {
 			line, err := readPromptLine(reader)
 			restore()
 			if interactive {
-				fmt.Fprintln(out)
+				_, _ = fmt.Fprintln(out)
 			}
 			if err != nil {
 				return nil, invalid("could not read password")
 			}
 			r.Password = strings.TrimRight(line, "\r\n")
-		} else if o.stdin {
+		case o.stdin:
 			data, err := io.ReadAll(reader)
 			if err != nil {
 				return nil, invalid("could not read password")
 			}
 			r.Password = strings.TrimRight(string(data), "\r\n")
-		} else {
+		default:
 			fmt.Fprint(out, "Password: ")
 			line, err := readPromptLine(reader)
 			if err != nil {
@@ -286,7 +287,7 @@ func (a *app) interactive2FA(
 			method = ch.Approaches[0]
 			fmt.Fprintf(out, "Two-factor authentication required. Using %s.\n", formatApproach(method, ch.MaskedPhone))
 		} else {
-			fmt.Fprintln(out, "Two-factor authentication required. Choose a verification method:")
+			_, _ = fmt.Fprintln(out, "Two-factor authentication required. Choose a verification method:")
 			for i, m := range ch.Approaches {
 				fmt.Fprintf(out, "  %d) %s\n", i+1, formatApproach(m, ch.MaskedPhone))
 			}
@@ -335,7 +336,7 @@ func (a *app) interactive2FA(
 		}
 		if code == "" {
 			if attempt < maxAttempts {
-				fmt.Fprintln(out, "Code cannot be empty, please try again.")
+				_, _ = fmt.Fprintln(out, "Code cannot be empty, please try again.")
 				continue
 			}
 			return nil, invalid("empty verification code")

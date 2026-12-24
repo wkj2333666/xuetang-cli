@@ -186,7 +186,7 @@ func (f *fixture) learn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := r.Cookie("learn"); err != nil {
-		http.Error(w, "expired", 401)
+		http.Error(w, "expired", http.StatusUnauthorized)
 		return
 	}
 	if path == "/f/wlxt/index/course/student/" {
@@ -256,7 +256,7 @@ func (f *fixture) learn(w http.ResponseWriter, r *http.Request) {
 		}
 	case "kjxxbByWlkcidAndSizeForStudent":
 		if f.failFiles.Load() {
-			http.Error(w, "unavailable", 503)
+			http.Error(w, "unavailable", http.StatusServiceUnavailable)
 			return
 		}
 		fmt.Fprint(w, `[{"kjxxid":"f1","wjid":"file","bt":"Course.pdf","isNew":true,"kjflid":"group1","wjdx":4},{"kjxxid":"f2","bt":"old.txt"}]`)
