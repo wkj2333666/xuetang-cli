@@ -138,6 +138,7 @@ func (a *app) command(in io.Reader, out, errOut io.Writer) *cobra.Command {
 	a.community()
 	a.personal()
 	a.offline()
+	a.updateCommand()
 	return root
 }
 
@@ -207,7 +208,7 @@ func (a *app) add(parent *cobra.Command, use, short string, run action) *cobra.C
 			}
 		}
 		ctx := cmd.Context()
-		if parent.Name() != "skill" && cmd.Name() != "version" && cmd.Name() != "completion" {
+		if parent.Name() != "skill" && cmd.Name() != "version" && cmd.Name() != "completion" && cmd.Name() != "update" {
 			if err := a.setup(ctx, parent.Name() != "auth" && parent.Name() != "2fa" && cmd.Name() != "submit"); err != nil {
 				return operationError(err)
 			}

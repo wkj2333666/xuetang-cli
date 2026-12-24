@@ -116,12 +116,13 @@ The registrar calendar accepts compact dates, e.g. `--from 20260907 --to 2026091
 ```text
 skill print
 skill install --target claude|codex|agents|<dir>
+update [--check] [--version <tag>] [--force]
 completion bash|zsh|fish|powershell
 version
 help [<command> ...]
 ```
 
-Print or install the bundled skill offline. Select one target or a directory. Use `completion` for shell scripts and `version` for build details.
+Print or install the bundled skill offline. Select one target or a directory. Use `update` to verify SHA-256 checksums and upgrade `xt-cli` from GitHub Releases (pass `--check` to inspect without modifying the binary). Use `completion` for shell scripts and `version` for build details.
 
 ## JSON and exit codes
 

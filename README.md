@@ -92,7 +92,7 @@ xt-cli skill install --target ~/.config/opencode/skills
 xt-cli skill print
 ```
 
-Keep `xt-cli` on the agent's `PATH`, and re-run `xt-cli skill install` after upgrading to keep instructions aligned with new flags.
+Keep `xt-cli` on the agent's `PATH`. Upgrade anytime with `xt-cli update` (verifies SHA-256 against `checksums.txt`), then re-run `xt-cli skill install` to keep instructions aligned with new flags.
 
 ---
 
