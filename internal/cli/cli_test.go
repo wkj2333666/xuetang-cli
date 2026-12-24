@@ -325,9 +325,9 @@ func TestTrustedLogin(t *testing.T) {
 func signedIn(t *testing.T) *fixture {
 	f := services(t)
 	f.failure(4, model.ErrDoubleAuthRequired, "auth", "login", "--non-interactive")
-	f.json(0, "auth", "2fa", "verify", "--method", "mobile", "--code", "123456", "--trust=false")
+	f.json(0, "auth", "2fa", "verify", "--method", "mobile", "--code", "123456")
 	if f.trusts.Load() != 0 {
-		t.Fatal("unexpected device trust")
+		t.Fatal("unexpected device trust when --trust is omitted")
 	}
 	return f
 }

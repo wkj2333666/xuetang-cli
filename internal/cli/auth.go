@@ -18,10 +18,10 @@ func (a *app) authentication() {
 	g := group(a.root, "auth", "Manage sessions and device trust")
 	var live, all, clear bool
 	status := a.add(g, "status", "Check saved credentials and session validity", func(ctx context.Context, _ []string) (any, error) {
-		// Status only contacts Web Learning when a session is present.
-		return a.auth.Status(ctx, true)
+		// Status only contacts Web Learning when a session is present and --live is true.
+		return a.auth.Status(ctx, live)
 	})
-	status.Flags().BoolVar(&live, "live", false, "Validate an existing session online (automatic when present)")
+	status.Flags().BoolVar(&live, "live", true, "Validate an existing session online (use --live=false for offline check)")
 	var opts loginOptions
 	login := a.add(g, "login", "Sign in with credentials or a saved session", func(ctx context.Context, _ []string) (any, error) { return a.login(ctx, opts) })
 	f := login.Flags()
@@ -68,7 +68,7 @@ func (a *app) authentication() {
 	})
 	verify.Flags().StringVar(&method, "method", "", "Verification method (mobile, wechat, totp)")
 	verify.Flags().StringVar(&req.Code, "code", "", "Verification code")
-	verify.Flags().BoolVar(&req.Trust, "trust", true, "Remember this device (use --trust=false on shared devices)")
+	verify.Flags().BoolVar(&req.Trust, "trust", false, "Remember this device for future logins")
 	verify.Flags().StringVar(&req.DeviceName, "device-name", "", "Trusted device label")
 	logout := a.add(g, "logout", "Remove local session and pending verification", func(ctx context.Context, _ []string) (any, error) {
 		return map[string]bool{"authenticated": false}, a.auth.Logout(ctx, all, clear)

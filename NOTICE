@@ -16,6 +16,7 @@ Direct Go dependencies retain their respective licenses.
   github.com/spf13/cobra           Apache-2.0
   github.com/PuerkitoBio/goquery   BSD-3-Clause
   github.com/emmansun/gmsm         MIT
+  golang.org/x/net                 BSD-3-Clause
 
 See https://github.com/emmansun/gmsm/blob/v0.45.6/LICENSE for the license
 of the pinned gmsm module.
