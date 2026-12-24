@@ -182,39 +182,39 @@ type SessionState struct {
 }
 
 type PendingDoubleAuth struct {
-	Challenge     DoubleAuthChallenge       `json:"challenge"`
-	Username      string                    `json:"username,omitempty"`
-	IDBaseURL     string                    `json:"id_base_url,omitempty"`
-	LearnBaseURL  string                    `json:"learn_base_url,omitempty"`
-	FingerPrint   string                    `json:"finger_print,omitempty"`
-	Cookies       map[string][]StoredCookie `json:"cookies,omitempty"`
-	SelectedType  DoubleAuthMethod          `json:"selected_type,omitempty"`
-	CodeSentAt    time.Time                 `json:"code_sent_at,omitempty"`
+	Challenge    DoubleAuthChallenge       `json:"challenge"`
+	Username     string                    `json:"username,omitempty"`
+	IDBaseURL    string                    `json:"id_base_url,omitempty"`
+	LearnBaseURL string                    `json:"learn_base_url,omitempty"`
+	FingerPrint  string                    `json:"finger_print,omitempty"`
+	Cookies      map[string][]StoredCookie `json:"cookies,omitempty"`
+	SelectedType DoubleAuthMethod          `json:"selected_type,omitempty"`
+	CodeSentAt   time.Time                 `json:"code_sent_at,omitempty"`
 }
 
 type ProfileConfig struct {
-	Username      string   `json:"username,omitempty"`
-	Password      string   `json:"password,omitempty"`
-	TOTPSecret    string   `json:"totp_secret,omitempty"`
-	IDBaseURL     string   `json:"id_base_url,omitempty"`
-	LearnBaseURL  string   `json:"learn_base_url,omitempty"`
-	RegistrarURL  string   `json:"registrar_url,omitempty"`
-	DefaultRole   CourseType `json:"default_role,omitempty"`
-	DefaultLang   Language `json:"default_lang,omitempty"`
+	Username     string     `json:"username,omitempty"`
+	Password     string     `json:"password,omitempty"`
+	TOTPSecret   string     `json:"totp_secret,omitempty"`
+	IDBaseURL    string     `json:"id_base_url,omitempty"`
+	LearnBaseURL string     `json:"learn_base_url,omitempty"`
+	RegistrarURL string     `json:"registrar_url,omitempty"`
+	DefaultRole  CourseType `json:"default_role,omitempty"`
+	DefaultLang  Language   `json:"default_lang,omitempty"`
 }
 
 type AuthStatus struct {
-	Profile            string    `json:"profile"`
-	Authenticated      bool      `json:"authenticated"`
-	SessionValid       bool      `json:"session_valid"`
-	HasFingerPrint     bool      `json:"has_finger_print"`
-	HasFingerGenPrint  bool      `json:"has_finger_gen_print"`
-	TrustedAt          *time.Time `json:"trusted_at,omitempty"`
-	PendingDoubleAuth  bool      `json:"pending_double_auth"`
-	HasSavedUsername   bool      `json:"has_saved_username"`
-	HasSavedPassword   bool      `json:"has_saved_password"`
-	User               *UserInfo `json:"user,omitempty"`
-	Language           Language  `json:"language,omitempty"`
+	Profile           string     `json:"profile"`
+	Authenticated     bool       `json:"authenticated"`
+	SessionValid      bool       `json:"session_valid"`
+	HasFingerPrint    bool       `json:"has_finger_print"`
+	HasFingerGenPrint bool       `json:"has_finger_gen_print"`
+	TrustedAt         *time.Time `json:"trusted_at,omitempty"`
+	PendingDoubleAuth bool       `json:"pending_double_auth"`
+	HasSavedUsername  bool       `json:"has_saved_username"`
+	HasSavedPassword  bool       `json:"has_saved_password"`
+	User              *UserInfo  `json:"user,omitempty"`
+	Language          Language   `json:"language,omitempty"`
 }
 
 // Web Learning domain models.
@@ -505,11 +505,11 @@ type CalendarEvent struct {
 }
 
 type DownloadResult struct {
-	URL       string `json:"url"`
-	Path      string `json:"path"`
-	Bytes     int64  `json:"bytes"`
-	Skipped   bool   `json:"skipped,omitempty"`
-	FileName  string `json:"file_name,omitempty"`
+	URL      string `json:"url"`
+	Path     string `json:"path"`
+	Bytes    int64  `json:"bytes"`
+	Skipped  bool   `json:"skipped,omitempty"`
+	FileName string `json:"file_name,omitempty"`
 }
 
 type SyncResult struct {
